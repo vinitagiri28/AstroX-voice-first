@@ -1,0 +1,194 @@
+
+* {
+  box-sizing: border-box;
+}
+
+.explore-space-page {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+/* SOLAR SYSTEM SECTION */
+
+#space {
+  width: 100%;
+  height: 700px;
+  position: relative;
+  overflow: hidden;
+  background: black;
+}
+
+#space canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.planet-label-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.planet-label {
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  text-shadow: 0 0 8px #000, 0 0 5px #fff;
+  white-space: nowrap;
+}
+
+.space-title {
+  position: absolute;
+  top: 35px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  z-index: 3;
+  pointer-events: none;
+  color: white;
+}
+
+.space-title h2 {
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+.space-title p {
+  font-size: 15px;
+  color: #d1d5db;
+}
+
+/* FAMOUS GALAXIES SECTION */
+
+.galaxy-section {
+  background: black;
+  margin-top: -30px;
+}
+
+.galaxy-box {
+  width: 100%;
+  background: white;
+  padding: 50px 40px;
+}
+
+.galaxy-heading {
+  text-align: center;
+  font-size: 32px;
+  margin-bottom: 50px;
+  color: #111;
+  letter-spacing: 2px;
+}
+
+.galaxy-slider {
+  display: flex;
+  gap: 35px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  padding: 20px;
+}
+
+.galaxy-slider::-webkit-scrollbar {
+  display: none;
+}
+
+.galaxy-card {
+  min-width: 230px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.card-img {
+  height: 200px;
+  border-radius: 15px;
+  overflow: hidden;
+  position: relative;
+  transition: 0.4s;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+.card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: 0.5s;
+}
+
+.galaxy-name {
+  margin-top: 12px;
+  font-size: 16px;
+  color: #111;
+}
+
+.galaxy-info {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 0%;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+  color: white;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 15px;
+  font-size: 13px;
+  text-align: center;
+  overflow: hidden;
+  transition: 0.4s;
+}
+
+.galaxy-card:hover .card-img {
+  transform: translateY(-6px) scale(1.05);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+}
+
+.galaxy-card:hover img {
+  transform: scale(1.15);
+}
+
+.galaxy-card:hover .galaxy-info {
+  height: 70%;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  #space {
+    height: 550px;
+  }
+
+  .space-title {
+    top: 25px;
+    padding: 0 15px;
+  }
+
+  .space-title h2 {
+    font-size: 23px;
+  }
+
+  .space-title p {
+    font-size: 13px;
+  }
+
+  .galaxy-box {
+    padding: 35px 15px;
+  }
+
+  .galaxy-heading {
+    font-size: 23px;
+    margin-bottom: 25px;
+  }
+
+  .galaxy-slider {
+    gap: 20px;
+    padding: 15px 10px;
+  }
+
+  .galaxy-card {
+    min-width: 210px;
+  }
+}

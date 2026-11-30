@@ -1,0 +1,292 @@
+
+/* =========================
+   HERO SECTION
+========================= */
+
+.hero {
+  position: relative;
+  width: 100%;
+  height: 500px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #020617;
+}
+
+.hero-background {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.5;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* ANIMATED STARS */
+
+#starCanvas,
+#brokenGalaxy {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#starCanvas {
+  z-index: 2;
+}
+
+#brokenGalaxy {
+  z-index: 3;
+}
+
+/* HERO TEXT */
+
+.hero-text {
+  position: absolute;
+  top: 40%;
+  left: 10%;
+  z-index: 4;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hero-text h1 {
+  font-size: 50px;
+  margin: 0 0 18px 0;
+  text-align: left;
+  color: white;
+}
+
+.hero-text p {
+  margin: 0;
+  font-size: 18px;
+  text-align: left;
+  color: white;
+}
+
+.explore {
+  display: inline-block;
+  align-self: flex-start;
+  margin-top: 20px;
+  padding: 12px 28px;
+  background: #38bdf8;
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+  text-decoration: none;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.explore:hover {
+  background: #0ea5e9;
+  transform: scale(1.05);
+  box-shadow: 0 0 15px #38bdf8;
+}
+
+/* =========================
+   HERO SLIDER CONTROLS
+========================= */
+
+.hero-pages {
+  position: absolute;
+  bottom: 20px;
+  right: 40px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hero-arrow,
+.dot {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+
+.hero-arrow {
+  font-size: 13px;
+}
+
+.dot {
+  font-size: 14px;
+}
+
+.hero-arrow:hover,
+.dot.active,
+.dot:hover {
+  background: #38bdf8;
+  color: black;
+  border-color: #38bdf8;
+}
+
+/* =========================
+   SPACE HIGHLIGHTS / PLANETS
+========================= */
+
+.space-highlights-section {
+  width: 100%;
+  padding: 60px 0;
+  background: linear-gradient(135deg, #f8fbff 0%, #e6f0ff 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.slider-wrapper {
+  width: 95%;
+  max-width: 1200px;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.planet-slider {
+  display: flex;
+  gap: 30px;
+  overflow: hidden;
+  scroll-behavior: smooth;
+  padding: 20px 0;
+  flex: 1;
+}
+
+.planet-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.planet-circle {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.planet-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  transition: transform 0.3s;
+}
+
+.planet-wrapper:hover .planet-circle {
+  transform: translateY(-6px) scale(1.08);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+.planet-wrapper:hover img {
+  transform: scale(1.05);
+}
+
+.planet-name {
+  margin-top: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  color: #333;
+  text-align: center;
+}
+
+/* PLANET SLIDER ARROWS */
+
+.slider-arrow {
+  background: rgba(255, 255, 255, 0.8);
+  border: none;
+  font-size: 28px;
+  cursor: pointer;
+  padding: 8px 12px;
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  transition: background 0.3s, transform 0.3s;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.slider-arrow:hover {
+  background: rgba(255, 255, 255, 1);
+  transform: translateY(-50%) scale(1.1);
+}
+
+.left-arrow {
+  left: -15px;
+}
+
+.right-arrow {
+  right: -15px;
+}
+
+/* =========================
+   RESPONSIVE DESIGN
+========================= */
+
+@media screen and (max-width: 768px) {
+  .planet-circle {
+    width: 100px;
+    height: 100px;
+  }
+
+  .planet-slider {
+    gap: 20px;
+  }
+
+  .slider-arrow {
+    font-size: 24px;
+    padding: 6px 10px;
+  }
+
+  .hero-text {
+    left: 6%;
+  }
+
+  .hero-text h1 {
+    font-size: 36px;
+  }
+
+  .hero-text p {
+    font-size: 15px;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .hero-text {
+    left: 6%;
+  }
+
+  .hero-text h1 {
+    font-size: 30px;
+  }
+
+  .hero-pages {
+    right: 15px;
+    bottom: 15px;
+  }
+
+  .hero-arrow,
+  .dot {
+    width: 30px;
+    height: 30px;
+  }
+}

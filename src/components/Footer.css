@@ -1,0 +1,39 @@
+
+/* FOOTER */
+
+.astrox-footer {
+  background: rgba(0,120,255,0.2);
+  padding: 60px 20px;
+  color: white;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+  gap: 40px;
+}
+
+.astrox-footer h3 {
+  margin-bottom: 15px;
+}
+
+.astrox-footer p,
+.astrox-footer a {
+  opacity: 0.8;
+  margin: 6px 0;
+  display: block;
+  color: white;
+  text-decoration: none;
+  transition: 0.3s;
+}
+
+.astrox-footer a:hover,
+.astrox-footer p:hover {
+  color: #00e0ff;
+}
+
+.astrox-footer .copyright {
+  text-align: center;
+  margin-top: 40px;
+  opacity: 0.6;
+}

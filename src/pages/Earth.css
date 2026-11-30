@@ -1,0 +1,281 @@
+
+.earth-page {
+  min-height: 100vh;
+  background: #020817;
+  color: white;
+  font-family: 'Poppins', sans-serif;
+  overflow: hidden;
+}
+
+.earth-nav {
+  height: 75px;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.earth-nav a {
+  color: #b9dfff;
+  text-decoration: none;
+}
+
+.earth-nav h2 {
+  letter-spacing: 3px;
+  font-size: 20px;
+}
+
+.earth-nav h2 span {
+  color: #38bdf8;
+  font-size: 12px;
+}
+
+.live-status {
+  color: #38bdf8;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.earth-hero {
+  padding: 65px 8% 45px;
+  background:
+    radial-gradient(ellipse at 35% 55%, #092a50 0%, transparent 48%);
+}
+
+.earth-heading {
+  max-width: 650px;
+}
+
+.earth-tag,
+.section-heading > span,
+.info-label {
+  color: #38bdf8;
+  font-size: 12px;
+  letter-spacing: 3px;
+}
+
+.earth-heading h1 {
+  font-size: clamp(42px, 6vw, 72px);
+  margin: 12px 0;
+}
+
+.earth-heading h1 span {
+  color: #38bdf8;
+}
+
+.earth-heading p,
+.earth-info > p {
+  color: #a9bbd2;
+  line-height: 1.8;
+}
+
+.earth-layout {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  align-items: center;
+  gap: 40px;
+  margin-top: 20px;
+}
+
+.earth-globe {
+  width: 100%;
+  height: 480px;
+  position: relative;
+}
+
+.earth-globe canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.globe-hint {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #8caacb;
+  font-size: 10px;
+  letter-spacing: 2px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.earth-info {
+  padding: 30px;
+  border: 1px solid rgba(56,189,248,0.2);
+  border-radius: 18px;
+  background: rgba(9, 30, 58, 0.65);
+  box-shadow: 0 0 35px rgba(0,120,255,0.08);
+}
+
+.earth-info h2 {
+  font-size: 30px;
+  margin: 15px 0;
+}
+
+.earth-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px 15px;
+  margin-top: 30px;
+}
+
+.earth-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.earth-stats strong {
+  color: #38bdf8;
+  font-size: 24px;
+}
+
+.earth-stats span {
+  color: #9aacc3;
+  font-size: 11px;
+}
+
+.earth-discover {
+  padding: 75px 8%;
+  background: #030d20;
+}
+
+.section-heading {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.section-heading h2 {
+  font-size: 38px;
+  margin: 12px 0;
+}
+
+.section-heading p {
+  color: #9aacc3;
+}
+
+.earth-fact-layout {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 25px;
+  max-width: 1050px;
+  margin: auto;
+}
+
+.fact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fact-btn {
+  padding: 17px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: #09182e;
+  color: white;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  font-size: 14px;
+  text-align: left;
+  transition: 0.3s;
+}
+
+.fact-btn.active,
+.fact-btn:hover {
+  background: #10365b;
+  border-color: #38bdf8;
+}
+
+.fact-arrow {
+  margin-left: auto;
+  color: #38bdf8;
+}
+
+.fact-detail {
+  min-height: 270px;
+  padding: 35px;
+  border-radius: 16px;
+  border: 1px solid rgba(56,189,248,0.25);
+  background:
+    radial-gradient(circle at top right, #123c62, transparent 55%),
+    #09182e;
+  position: relative;
+}
+
+.fact-icon {
+  display: block;
+  font-size: 40px;
+  margin-bottom: 22px;
+}
+
+.fact-detail h2 {
+  font-size: 30px;
+  margin: 12px 0;
+}
+
+.fact-detail p {
+  color: #b3c4d9;
+  line-height: 1.9;
+  max-width: 500px;
+}
+
+.fact-number {
+  position: absolute;
+  right: 25px;
+  bottom: 20px;
+  color: #38bdf8;
+  font-size: 12px;
+}
+
+.earth-footer {
+  text-align: center;
+  padding: 25px;
+  color: #6686a7;
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+
+@media (max-width: 800px) {
+  .earth-layout,
+  .earth-fact-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .earth-globe {
+    height: 380px;
+  }
+
+  .earth-nav {
+    padding: 0 4%;
+  }
+
+  .earth-nav h2 {
+    font-size: 14px;
+  }
+
+  .live-status {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .earth-hero,
+  .earth-discover {
+    padding-left: 5%;
+    padding-right: 5%;
+  }
+
+  .earth-globe {
+    height: 300px;
+  }
+
+  .earth-info {
+    padding: 22px;
+  }
+}
