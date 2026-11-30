@@ -176,7 +176,7 @@ function AstroXAssistant() {
     setIsThinking(true);
 
     try {
-      const response = await fetch("http://localhost:5000/api/agent", {
+      const response = await fetch("/api/agent", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
