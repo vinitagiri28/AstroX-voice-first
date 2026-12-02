@@ -12,19 +12,7 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: "1mb" }));
 
-// Check API key
-if (!process.env.GEMINI_API_KEY) {
-  console.error("GEMINI_API_KEY missing. Check server/.env");
-  process.exit(1);
-}
-
-// Gemini configuration
-// IMPORTANT: apiVersion is TOP LEVEL
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  apiVersion: "v1beta"
-});
-
+const PORT = process.env.PORT || 5000;
 const MODEL = "gemini-2.5-flash";
 
 const allowedActions = [
@@ -35,61 +23,129 @@ const allowedActions = [
   "scroll"
 ];
 
-const allowedDestinations = [
-  "home",
-  "explore-space",
-  "earth"
-];
+const allowedDestinations = ["home", "explore-space", "earth"];
 
 const allowedPlanets = [
-  "Mercury",
-  "Venus",
-  "Earth",
-  "Mars",
-  "Jupiter",
-  "Saturn",
-  "Uranus",
-  "Neptune",
-  "Sun"
+  "Mercury", "Venus", "Earth", "Mars", "Jupiter",
+  "Saturn", "Uranus", "Neptune", "Sun"
 ];
+
+// Gemini is optional. Server can run without an API key.
+function getGeminiClient() {
+  const apiKey = process.env.GEMINI_API_KEY;
+
+  if (!apiKey) return null;
+
+  return new GoogleGenAI({
+    apiKey,
+    apiVersion: "v1beta"
+  });
+}
 
 // HEALTH CHECK
 app.get("/", (req, res) => {
   res.json({
     status: "success",
-    message: "AstroX AI Agent is running!"
+    message: "AstroX AI Agent is running!",
+    gemini: process.env.GEMINI_API_KEY ? "configured" : "not configured"
   });
 });
 
-// Extract JSON safely from Gemini response
+// Direct navigation without Gemini
+function handleLocalCommand(question) {
+  const q = question.toLowerCase().trim();
+
+  const wantsExplain = /\b(explain|describe|tell me about|samjhao|batao)\b/.test(q);
+
+  // Scroll commands
+  if (/\b(scroll down|go down|neeche scroll|neeche jao)\b/.test(q)) {
+    return {
+      action: "scroll",
+      destination: "",
+      topic: "",
+      scrollDirection: "down",
+      answer: "Scrolling down.",
+      speak: true
+    };
+  }
+
+  if (/\b(scroll up|go up|upar scroll|upar jao)\b/.test(q)) {
+    return {
+      action: "scroll",
+      destination: "",
+      topic: "",
+      scrollDirection: "up",
+      answer: "Scrolling up.",
+      speak: true
+    };
+  }
+
+  // Planet focus commands
+  const planet = allowedPlanets.find(p =>
+    new RegExp(`\\b(show|focus|zoom|display|dikhao|dikhaye)\\s+(me\\s+)?${p}\\b`, "i").test(q)
+  );
+
+  if (planet) {
+    return {
+      action: "focus_planet",
+      destination: "explore-space",
+      topic: planet,
+      scrollDirection: "",
+      answer: `Showing ${planet}.`,
+      speak: true
+    };
+  }
+
+  // Page navigation
+  let destination = "";
+
+  if (/\b(explore space|explorer space|solar system|galaxy|space exploration)\b/.test(q)) {
+    destination = "explore-space";
+  } else if (/\b(earth page|open earth|show earth page|earth information)\b/.test(q)) {
+    destination = "earth";
+  } else if (/\b(home page|homepage|go home|open home|back to home)\b/.test(q)) {
+    destination = "home";
+  }
+
+  if (destination) {
+    return {
+      action: wantsExplain ? "navigate_explain" : "navigate",
+      destination,
+      topic: "",
+      scrollDirection: "",
+      answer: wantsExplain
+        ? "Opening the page. Let me explain it."
+        : "Opening the page.",
+      speak: true
+    };
+  }
+
+  return null;
+}
+
+// Parse Gemini JSON safely
 function parseAgentResponse(text) {
   if (!text || typeof text !== "string") {
     throw new Error("Empty response received from Gemini.");
   }
 
-  let cleaned = text.trim();
-
-  // Remove Markdown code fences if present
-  cleaned = cleaned
+  let cleaned = text.trim()
     .replace(/^```json\s*/i, "")
     .replace(/^```\s*/i, "")
     .replace(/\s*```$/, "")
     .trim();
 
-  // Extract JSON object if extra text is returned
   const firstBrace = cleaned.indexOf("{");
   const lastBrace = cleaned.lastIndexOf("}");
 
   if (firstBrace === -1 || lastBrace === -1) {
-    throw new Error("Gemini did not return a valid JSON object.");
+    throw new Error("Gemini did not return valid JSON.");
   }
 
-  cleaned = cleaned.slice(firstBrace, lastBrace + 1);
-
-  return JSON.parse(cleaned);
+  return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
 }
 
-// Validate and normalize response
+// Normalize Gemini response
 function normalizeAgent(agent) {
   if (!agent || typeof agent !== "object") {
     throw new Error("Invalid AI response.");
@@ -104,9 +160,8 @@ function normalizeAgent(agent) {
   }
 
   const matchedPlanet = allowedPlanets.find(
-    planet =>
-      typeof agent.topic === "string" &&
-      planet.toLowerCase() === agent.topic.trim().toLowerCase()
+    p => typeof agent.topic === "string" &&
+    p.toLowerCase() === agent.topic.trim().toLowerCase()
   );
 
   agent.topic = matchedPlanet || "";
@@ -130,7 +185,7 @@ function normalizeAgent(agent) {
 
   if (agent.action === "scroll" && !agent.scrollDirection) {
     agent.action = "answer";
-    agent.answer = "Would you like me to scroll up or down?";
+    agent.answer = "Would you like to scroll up or down?";
   }
 
   return {
@@ -143,7 +198,7 @@ function normalizeAgent(agent) {
   };
 }
 
-// ASTROX NATURAL LANGUAGE VOICE AGENT
+// ASTROX VOICE AGENT
 app.post("/api/agent", async (req, res) => {
   try {
     const {
@@ -158,110 +213,71 @@ app.post("/api/agent", async (req, res) => {
       });
     }
 
-    const prompt = `
-You are AstroX, an intelligent voice-first space exploration assistant.
+    console.log("AstroX request:", question);
 
-You are working inside a website called AstroX.
+    // First try local navigation. Gemini is not needed.
+    const localResponse = handleLocalCommand(question);
+
+    if (localResponse) {
+      console.log("LOCAL ACTION:", localResponse);
+      return res.json(localResponse);
+    }
+
+    // Gemini is only needed for explanations and general questions.
+    const ai = getGeminiClient();
+
+    if (!ai) {
+      return res.json({
+        action: "answer",
+        destination: "",
+        topic: "",
+        scrollDirection: "",
+        answer: "AstroX navigation is available, but AI explanations are currently unavailable because the Gemini API key is not configured.",
+        speak: true
+      });
+    }
+
+    const prompt = `
+You are AstroX, a voice-first space exploration assistant.
 
 Understand English, Hindi and Hinglish.
-Understand speech recognition mistakes and casual sentences.
-Interpret the meaning, not just exact keywords.
+Interpret speech recognition mistakes and casual sentences.
 
-WEBSITE PAGES:
+Available actions:
+answer, navigate, navigate_explain, focus_planet, scroll
 
-1. home:
-AstroX homepage.
+Allowed destinations:
+home, explore-space, earth
 
-2. explore-space:
-A 3D solar system and galaxy exploration page.
-It contains the Sun, Mercury, Venus, Earth, Mars,
-Jupiter, Saturn, Uranus and Neptune.
+Allowed planets:
+Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune, Sun
 
-3. earth:
-A separate Earth information page.
-
-AVAILABLE ACTIONS:
-
-answer:
-For normal questions and explanations.
-
-navigate:
-When the user wants to open or visit a page.
-
-navigate_explain:
-When the user wants to open a page and receive an explanation.
-
-focus_planet:
-When the user wants to see or focus on a planet.
-
-scroll:
-When the user requests scrolling up or down.
-
-EXAMPLES:
-
-User: Open Explorer space page and explain it.
-Action: navigate_explain
-Destination: explore-space
-
-User: Take me to the solar system.
-Action: navigate
-Destination: explore-space
-
-User: Show me Mars in 3D.
-Action: focus_planet
-Destination: explore-space
-Topic: Mars
-
-User: Open Earth page.
-Action: navigate
-Destination: earth
-
-User: Why is Mars red?
-Action: answer
-
-User: Scroll down.
-Action: scroll
-Scroll direction: down
-
-IMPORTANT RULES:
-
-- "Explore space", "Explorer space", "Express space"
-  and similar variations mean the Explore Space page in AstroX context.
+Rules:
+- Explore Space means the 3D solar system page.
+- Navigate when the user wants to open a page.
+- navigate_explain when the user wants to open and understand a page.
+- focus_planet when the user wants to focus on a planet.
+- scroll for scrolling requests.
 - Do not navigate just because a planet is mentioned.
-- Understand the complete sentence before choosing an action.
-- Never invent website pages or planet names.
-- Use only the allowed actions and destinations.
-- Keep responses concise and student-friendly.
-- If asked to explain Explore Space, mention its 3D solar system,
-  planets, orbits and galaxy exploration.
+- Never invent pages or planets.
 - Respond in the user's language.
-- Hindi requests get Hindi responses.
-- English requests get English responses.
-- Hinglish requests get natural Hinglish responses.
-- Return ONLY a JSON object. No Markdown or extra text.
+- Keep answers concise.
+- Return ONLY valid JSON.
 
-USER REQUEST:
-${JSON.stringify(question)}
-
-USER LANGUAGE:
-${JSON.stringify(language)}
-
-CURRENT PAGE:
-${JSON.stringify(currentPage)}
-
-Return exactly this JSON structure:
-
+Return this structure:
 {
   "action": "answer",
   "destination": "",
   "topic": "",
   "scrollDirection": "",
-  "answer": "Helpful response in the user's language",
+  "answer": "Helpful response",
   "speak": true
 }
-`;
 
-    console.log("AstroX Agent request received:", question);
+User request: ${JSON.stringify(question)}
+User language: ${JSON.stringify(language)}
+Current page: ${JSON.stringify(currentPage)}
+`;
 
     const result = await ai.models.generateContent({
       model: MODEL,
@@ -271,16 +287,20 @@ Return exactly this JSON structure:
     const agent = parseAgentResponse(result.text || "");
     const response = normalizeAgent(agent);
 
-    console.log("ASTROX ACTION:", response);
+    console.log("GEMINI ACTION:", response);
 
     return res.json(response);
 
   } catch (error) {
     console.error("ASTROX AGENT ERROR:", error);
 
-    return res.status(500).json({
-      error: "AstroX could not process that request.",
-      details: error.message
+    return res.json({
+      action: "answer",
+      destination: "",
+      topic: "",
+      scrollDirection: "",
+      answer: "Sorry, I could not process that request right now.",
+      speak: true
     });
   }
 });
@@ -288,10 +308,7 @@ Return exactly this JSON structure:
 // NORMAL QUESTION ANSWER API
 app.post("/api/ask", async (req, res) => {
   try {
-    const {
-      question,
-      language = "en"
-    } = req.body;
+    const { question, language = "en" } = req.body;
 
     if (typeof question !== "string" || !question.trim()) {
       return res.status(400).json({
@@ -299,19 +316,24 @@ app.post("/api/ask", async (req, res) => {
       });
     }
 
+    const ai = getGeminiClient();
+
+    if (!ai) {
+      return res.status(503).json({
+        error: "Gemini AI is unavailable. API key is not configured."
+      });
+    }
+
     const result = await ai.models.generateContent({
       model: MODEL,
       contents: `
 You are AstroX, a friendly space-learning assistant.
-
 Answer accurately and simply for a student.
 Use examples when useful.
 Avoid unnecessarily complicated language.
 
 User language: ${language}
-
-Question:
-${question}
+Question: ${question}
 `
     });
 
@@ -322,21 +344,18 @@ ${question}
   } catch (error) {
     console.error("GEMINI ASK ERROR:", error);
 
-    return res.status(500).json({
-      error: "Gemini response failed.",
-      details: error.message
+    return res.status(503).json({
+      error: "Gemini response is temporarily unavailable."
     });
   }
 });
 
 // START SERVER
-const PORT = process.env.PORT || 5000;
-
 app.listen(PORT, () => {
   console.log("--------------------------------");
   console.log("AstroX AI Agent running!");
-  console.log("Gemini API version: v1beta");
-  console.log(`Backend: http://localhost:${PORT}`);
+  console.log(`Gemini: ${process.env.GEMINI_API_KEY ? "Configured" : "Not configured - local navigation enabled"}`);
+  console.log(`Backend port: ${PORT}`);
   console.log("Agent API: /api/agent");
   console.log("Question API: /api/ask");
   console.log("--------------------------------");
